@@ -71,7 +71,11 @@ func Crypto() analyzer.Recognizer {
 			analyzer.MustPattern("Nano", `\b(?:nano|xrb)_[13][13-9a-km-uw-z]{59}\b`, 0.5),
 		},
 	).WithContext("wallet", "bitcoin", "btc", "ethereum", "eth", "nano", "xno").
-		WithValidator(cryptoValid)
+		// A context validator only filters: a WithValidator pass would raise
+		// every Bitcoin and Ethereum match from 0.5 to MaxScore.
+		WithContextValidator(func(text string, start, end int) bool {
+			return cryptoValid(text[start:end])
+		})
 }
 
 // IP detects IPv4 and (simplified) IPv6 addresses.

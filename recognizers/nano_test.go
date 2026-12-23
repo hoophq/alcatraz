@@ -68,10 +68,19 @@ func TestCryptoNano(t *testing.T) {
 			}
 		})
 	}
-	// The validator leaves the existing Bitcoin and Ethereum patterns alone.
+	// The checksum filter leaves the existing Bitcoin and Ethereum patterns
+	// alone, scores included: without a context word they stay at 0.5.
 	for _, addr := range []string{"1BoatSLRHtKNngkdXEeobR76b53LETtpyT", "0x52908400098527886E0F7030069857D2E4169EE7"} {
-		if got := Crypto().Analyze("wallet "+addr, nil); len(got) != 1 {
+		got := Crypto().Analyze("paid to "+addr, nil)
+		if len(got) != 1 {
 			t.Fatalf("%s: got %d findings", addr, len(got))
 		}
+		if got[0].Score != 0.5 {
+			t.Fatalf("%s: score %v, want the pattern's 0.5", addr, got[0].Score)
+		}
+	}
+	// A valid Nano address is not promoted either: same 0.5 as the others.
+	if got := Crypto().Analyze("paid to "+nanoGenesis, nil); len(got) != 1 || got[0].Score != 0.5 {
+		t.Fatalf("nano: got %+v", got)
 	}
 }

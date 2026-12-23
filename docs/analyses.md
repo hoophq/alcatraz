@@ -219,7 +219,7 @@ score, and the validator that runs per match. Capture groups not consumed by
 | `Email` | generic.go:17 | 1 (0.5) — largest RE2 program in the set | none |
 | `Phone` | generic.go:31 | 3 (0.5 each), US/BR use `WithGroup(1)` | none |
 | `CreditCard` | generic.go:57 | 1 (0.3) | `luhnValid` |
-| `Crypto` | generic.go:67 | 3 (0.5) | `cryptoValid` (Nano checksum only) |
+| `Crypto` | generic.go:67 | 3 (0.5) | context validator `cryptoValid` (Nano checksum; filters only, no score change) |
 | `IP` | generic.go:78 | 2 (0.6) | none |
 | `URL` | generic.go:90 | 1 (0.5) | none |
 | `DateTime` | generic.go:102 | 4 (0.6–0.8) | none |

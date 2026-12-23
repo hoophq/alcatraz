@@ -60,15 +60,22 @@ func CreditCard() analyzer.Recognizer {
 		WithValidator(luhnValid)
 }
 
-// Crypto detects Bitcoin and Ethereum wallet addresses.
+// Crypto detects Bitcoin, Ethereum and Nano (XNO) wallet addresses. A Nano
+// address is accepted only with a correct checksum (see nanoValid).
 func Crypto() analyzer.Recognizer {
 	return analyzer.NewPatternRecognizer(
 		"CryptoRecognizer", entities.Crypto, "en",
 		[]*analyzer.Pattern{
 			analyzer.MustPattern("Bitcoin", `\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b`, 0.5),
 			analyzer.MustPattern("Ethereum", `\b0x[a-fA-F0-9]{40}\b`, 0.5),
+			analyzer.MustPattern("Nano", `\b(?:nano|xrb)_[13][13-9a-km-uw-z]{59}\b`, 0.5),
 		},
-	).WithContext("wallet", "bitcoin", "btc", "ethereum", "eth")
+	).WithContext("wallet", "bitcoin", "btc", "ethereum", "eth", "nano", "xno").
+		// A context validator only filters: a WithValidator pass would raise
+		// every Bitcoin and Ethereum match from 0.5 to MaxScore.
+		WithContextValidator(func(text string, start, end int) bool {
+			return cryptoValid(text[start:end])
+		})
 }
 
 // IP detects IPv4 and (simplified) IPv6 addresses.
